@@ -1,3 +1,4 @@
+import { roundToCents } from '@/shared/domain/money/round-to-cents';
 import { formatMoney } from '@/shared/presentation/ui/utils/format-money';
 
 import { InsightMonthUi, MonthlyInsightUi } from '../types/finance-ui.types';
@@ -232,30 +233,35 @@ export function formatInsight(
         ];
       }
 
-      if (insight.current < insight.average) {
+      // A closed month is measured by the average per day times its days
+      // (expectedSoFar), so a 30-day month is not held to months of 31.
+      const monthName = getMonthName(context.referenceMonth);
+      const bar = insight.expectedSoFar;
+
+      if (insight.current < bar) {
         return [
-          plain(`Sua média de ganho ${window} é `),
-          highlight(formatMoney(insight.average), 'strong'),
-          plain('. Faltam '),
-          highlight(formatMoney(insight.average - insight.current), 'expense'),
-          plain(' para alcançá-la.'),
+          plain(`No ritmo da sua média de ganho por dia ${window}, ${monthName} fecharia em `),
+          highlight(formatMoney(bar), 'strong'),
+          plain('. Faltaram '),
+          highlight(formatMoney(roundToCents(bar - insight.current)), 'expense'),
+          plain('.'),
         ];
       }
 
-      if (insight.current === insight.average) {
+      if (insight.current === bar) {
         return [
-          plain(`Você alcançou sua média de ganho ${window} (`),
-          highlight(formatMoney(insight.average), 'strong'),
+          plain(`Você fechou ${monthName} no ritmo da sua média de ganho por dia ${window} (`),
+          highlight(formatMoney(bar), 'strong'),
           plain(').'),
         ];
       }
 
       return [
-        plain(`Você já passou sua média de ganho ${window} (`),
-        highlight(formatMoney(insight.average), 'strong'),
-        plain(') em '),
-        highlight(formatMoney(insight.current - insight.average), 'income'),
-        plain('.'),
+        plain(`Você fechou ${monthName} acima do ritmo da sua média de ganho por dia ${window} (`),
+        highlight(formatMoney(bar), 'strong'),
+        plain('), com '),
+        highlight(formatMoney(roundToCents(insight.current - bar)), 'income'),
+        plain(' a mais.'),
       ];
     }
     case 'MONTH_RESULT': {

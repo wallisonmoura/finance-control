@@ -115,35 +115,40 @@ describe('formatInsight', () => {
     );
   });
 
-  it('should describe income below the average with the remaining amount', () => {
+  // A closed month is measured by the average per day times its days
+  // (expectedSoFar), not the plain monthly average: a 30-day month is not
+  // held to months of 31 days.
+  it('should describe a closed month below the daily pace of the average', () => {
     expect(
       insightToText(formatInsight(
-        { kind: 'INCOME_VS_AVERAGE', current: 4200, average: 5400, monthsCount: 3, expectedSoFar: 5400, paceChangePercent: -22 },
+        { kind: 'INCOME_VS_AVERAGE', current: 4200, average: 5400, monthsCount: 3, expectedSoFar: 5200, paceChangePercent: -19 },
         closedContext,
       )),
     ).toBe(
-      `Sua média de ganho nos últimos 3 meses é ${formatMoney(5400)}. Faltam ${formatMoney(1200)} para alcançá-la.`,
+      `No ritmo da sua média de ganho por dia nos últimos 3 meses, setembro fecharia em ${formatMoney(5200)}. Faltaram ${formatMoney(1000)}.`,
     );
   });
 
-  it('should describe income above the average using the singular for one month', () => {
+  it('should describe a closed month above the daily pace using the singular for one month', () => {
     expect(
       insightToText(formatInsight(
-        { kind: 'INCOME_VS_AVERAGE', current: 5700, average: 5400, monthsCount: 1, expectedSoFar: 5400, paceChangePercent: 6 },
+        { kind: 'INCOME_VS_AVERAGE', current: 5700, average: 5400, monthsCount: 1, expectedSoFar: 5300, paceChangePercent: 8 },
         closedContext,
       )),
     ).toBe(
-      `Você já passou sua média de ganho no último mês (${formatMoney(5400)}) em ${formatMoney(300)}.`,
+      `Você fechou setembro acima do ritmo da sua média de ganho por dia no último mês (${formatMoney(5300)}), com ${formatMoney(400)} a mais.`,
     );
   });
 
-  it('should describe income exactly at the average', () => {
+  it('should describe a closed month exactly at the daily pace', () => {
     expect(
       insightToText(formatInsight(
-        { kind: 'INCOME_VS_AVERAGE', current: 5400, average: 5400, monthsCount: 2, expectedSoFar: 5400, paceChangePercent: 0 },
+        { kind: 'INCOME_VS_AVERAGE', current: 5300, average: 5400, monthsCount: 2, expectedSoFar: 5300, paceChangePercent: 0 },
         closedContext,
       )),
-    ).toBe(`Você alcançou sua média de ganho nos últimos 2 meses (${formatMoney(5400)}).`);
+    ).toBe(
+      `Você fechou setembro no ritmo da sua média de ganho por dia nos últimos 2 meses (${formatMoney(5300)}).`,
+    );
   });
 
   it('should describe a positive month result', () => {
@@ -266,12 +271,12 @@ describe('formatInsight emphasis', () => {
 
   it('should color the amount above the income average as good', () => {
     const segments = formatInsight(
-      { kind: 'INCOME_VS_AVERAGE', current: 5700, average: 5400, monthsCount: 1, expectedSoFar: 5400, paceChangePercent: 6 },
+      { kind: 'INCOME_VS_AVERAGE', current: 5700, average: 5400, monthsCount: 1, expectedSoFar: 5300, paceChangePercent: 8 },
       closedContext,
     );
 
-    expect(emphasisOf(segments, formatMoney(5400))).toBe('strong');
-    expect(emphasisOf(segments, formatMoney(300))).toBe('income');
+    expect(emphasisOf(segments, formatMoney(5300))).toBe('strong');
+    expect(emphasisOf(segments, formatMoney(400))).toBe('income');
   });
 
   it('should color the month result by its sign', () => {
@@ -353,11 +358,11 @@ describe('formatInsight follows the sentiment', () => {
 
   it('should color the remaining amount to the income average as bad', () => {
     const segments = formatInsight(
-      { kind: 'INCOME_VS_AVERAGE', current: 4317.79, average: 4963.49, monthsCount: 3, expectedSoFar: 4963.49, paceChangePercent: -13 },
+      { kind: 'INCOME_VS_AVERAGE', current: 4317.79, average: 4963.49, monthsCount: 3, expectedSoFar: 4803.38, paceChangePercent: -10 },
       closedContext,
     );
 
-    expect(emphasisOf(segments, formatMoney(645.7))).toBe('expense');
+    expect(emphasisOf(segments, formatMoney(485.59))).toBe('expense');
   });
 
   it('should describe the top category share against the closed month spending', () => {

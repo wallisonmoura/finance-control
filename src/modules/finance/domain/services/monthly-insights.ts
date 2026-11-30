@@ -34,9 +34,9 @@ export type MonthlyInsight =
       current: number;
       average: number;
       monthsCount: number;
-      // The average scaled to how much of the month has elapsed, so a
-      // month-to-date income is compared with a fair bar (whole average for
-      // a closed month).
+      // The average per day of the closed months times the days of the
+      // reference month so far (all of its days for a closed month), so a
+      // 30-day month is not measured against months of 31 days.
       expectedSoFar: number;
       paceChangePercent: number;
     }
@@ -246,21 +246,22 @@ function buildIncomeInsights(
 
   const incomes = ofType(entries, FinancialEntryType.INCOME);
   const closedMonthIncomes = periods.closedMonths
-    .map((closedMonth) =>
-      sumAmounts(
+    .map((closedMonth) => ({
+      total: sumAmounts(
         incomes.filter((entry) =>
           isWithin(entry.date, closedMonth.start, closedMonth.endExclusive),
         ),
       ),
-    )
-    .filter((total) => total > 0);
+      days: daysBetween(closedMonth.start, closedMonth.endExclusive),
+    }))
+    .filter((closedMonth) => closedMonth.total > 0);
 
   if (closedMonthIncomes.length > 0) {
-    const average = roundToCents(
-      closedMonthIncomes.reduce((sum, total) => sum + total, 0) /
-        closedMonthIncomes.length,
-    );
-    const expectedSoFar = roundToCents(average * periods.monthProgress);
+    const totalIncome = closedMonthIncomes.reduce((sum, { total }) => sum + total, 0);
+    const totalDays = closedMonthIncomes.reduce((sum, { days }) => sum + days, 0);
+    const average = roundToCents(totalIncome / closedMonthIncomes.length);
+    const elapsedDays = daysBetween(periods.currentStart, periods.currentEndExclusive);
+    const expectedSoFar = roundToCents((totalIncome / totalDays) * elapsedDays);
 
     insights.push({
       kind: 'INCOME_VS_AVERAGE',
@@ -291,6 +292,13 @@ function buildIncomeInsights(
  * 2026-09-28-monthly-insights-design.md §3). Returns typed data only —
  * wording and currency formatting belong to the presentation layer.
  */
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+// Whole days in [start, endExclusive); both are UTC midnights.
+function daysBetween(start: Date, endExclusive: Date): number {
+  return Math.round((endExclusive.getTime() - start.getTime()) / DAY_IN_MS);
+}
+
 export function buildMonthlyInsights({
   entries,
   categoryNameById,

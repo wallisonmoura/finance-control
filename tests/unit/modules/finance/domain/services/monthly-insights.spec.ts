@@ -393,28 +393,59 @@ describe('buildMonthlyInsights', () => {
         income(6000, '2026-08-20'),
       ]);
 
-      // Today = 15/09, half of September elapsed: the fair bar is half the average.
+      // Today = 15/09. The bar is the average per day (11000 over the 61 days
+      // of June and August) times the 15 days elapsed.
       expect(find(result.incomeInsights, 'INCOME_VS_AVERAGE')).toEqual({
         kind: 'INCOME_VS_AVERAGE',
         current: 3000,
         average: 5500,
         monthsCount: 2,
-        expectedSoFar: 2750,
-        paceChangePercent: 9,
+        expectedSoFar: 2704.92,
+        paceChangePercent: 11,
       });
     });
 
-    it('should compare a closed month against the whole average', () => {
+    // A 30-day month against months of 31 days earned at the same pace per
+    // day must not read as "below": the bar follows the days, not the months.
+    it.each([
+      ['a 30-day month on its last day', '2026-11-30', 'current', '2026-11', 3000],
+      ['a 28-day February on its last day', '2027-02-28', 'current', '2027-02', 2800],
+      ['a closed 30-day month', '2026-12-01', 'closed', '2026-11', 3000],
+    ] as const)('should be on pace for %s earned at the usual daily pace', (_case, today, mode, month, earned) => {
+      // R$ 100 per day in each of the 3 closed months before the reference month.
+      const [year, monthNumber] = month.split('-').map(Number);
+      const closedIncomes = [1, 2, 3].map((offset) => {
+        const start = new Date(Date.UTC(year, monthNumber - 1 - offset, 1));
+        const days = new Date(Date.UTC(year, monthNumber - offset, 0)).getUTCDate();
+
+        return income(days * 100, start.toISOString().slice(0, 10));
+      });
+
+      const result = buildMonthlyInsights({
+        entries: [income(earned, `${month}-10`), ...closedIncomes],
+        categoryNameById,
+        periods: getInsightPeriods(today, mode),
+      });
+
+      expect(find(result.incomeInsights, 'INCOME_VS_AVERAGE')).toMatchObject({
+        current: earned,
+        expectedSoFar: earned,
+        paceChangePercent: 0,
+      });
+    });
+
+    it('should compare a closed month against the average for its number of days', () => {
       const result = buildMonthlyInsights({
         entries: [income(4317.79, '2026-09-20'), income(4963.49, '2026-08-20')],
         categoryNameById,
         periods: getInsightPeriods('2026-10-02', 'closed'),
       });
 
+      // August (31 days) scaled to September's 30 days.
       expect(find(result.incomeInsights, 'INCOME_VS_AVERAGE')).toMatchObject({
         average: 4963.49,
-        expectedSoFar: 4963.49,
-        paceChangePercent: -13,
+        expectedSoFar: 4803.38,
+        paceChangePercent: -10,
       });
     });
 
