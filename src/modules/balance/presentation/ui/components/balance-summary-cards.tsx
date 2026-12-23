@@ -24,6 +24,9 @@ type BalanceSummaryCardsProps = {
   // Rendered after balance composition, before the insights (e.g. the finance
   // income goals strip): first what you have, then how the month is going.
   goalsSlot?: ReactNode;
+  // Rendered right after the goals, before the insights (e.g. the forecast's
+  // upcoming due dates): the two "how much per day" blocks sit together.
+  forecastSlot?: ReactNode;
   // Rendered last (e.g. the finance recent entries card).
   recentEntriesSlot?: ReactNode;
 };
@@ -40,6 +43,7 @@ export function BalanceSummaryCards({
   summary,
   insightsSlot,
   goalsSlot,
+  forecastSlot,
   recentEntriesSlot,
 }: BalanceSummaryCardsProps) {
   const availableItems: SummaryItem[] = [
@@ -144,6 +148,8 @@ export function BalanceSummaryCards({
       </div>
 
       {goalsSlot}
+
+      {forecastSlot}
 
       {insightsSlot}
 

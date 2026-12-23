@@ -6,6 +6,7 @@ import { HeroCardSkeleton } from '@/shared/presentation/ui/components/skeletons/
 import { StatCardGridSkeleton } from '@/shared/presentation/ui/components/skeletons/stat-card-grid-skeleton';
 import { ListRowsSkeleton } from '@/shared/presentation/ui/components/skeletons/list-rows-skeleton';
 import { MonthlyInsightsCardSkeleton } from '@/modules/finance/presentation/ui/components/monthly-insights-card-skeleton';
+import { DebtForecastCardSkeleton } from '@/modules/forecast/presentation/ui/components/debt-forecast-card-skeleton';
 import { MonthlyIncomeGoalsStripSkeleton } from '@/modules/finance/presentation/ui/components/monthly-income-goals-strip-skeleton';
 
 export default function DashboardLoading() {
@@ -24,6 +25,7 @@ export default function DashboardLoading() {
       </div>
 
       <MonthlyIncomeGoalsStripSkeleton />
+      <DebtForecastCardSkeleton />
       <MonthlyInsightsCardSkeleton />
 
       <div className='space-y-3'>

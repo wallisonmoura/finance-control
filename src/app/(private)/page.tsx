@@ -6,6 +6,8 @@ import {
   getCurrentUserMonthlyInsights,
   getCurrentUserRecentEntries,
 } from '@/modules/finance/presentation/server/get-current-user-finance-data';
+import { getCurrentUserDebtForecast } from '@/modules/forecast/presentation/server/get-current-user-debt-forecast';
+import { DebtForecastCard } from '@/modules/forecast/presentation/ui/components/debt-forecast-card';
 import { MonthlyInsightsCard } from '@/modules/finance/presentation/ui/components/monthly-insights-card';
 import { MonthlyIncomeGoalsStrip } from '@/modules/finance/presentation/ui/components/monthly-income-goals-strip';
 import { RecentEntriesCard } from '@/modules/finance/presentation/ui/components/recent-entries-card';
@@ -17,12 +19,14 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [{ data, error }, recentEntries, monthlyInsights, incomeGoals] = await Promise.all([
-    getCurrentUserBalanceSummary(),
-    getCurrentUserRecentEntries(),
-    getCurrentUserMonthlyInsights(),
-    getCurrentUserIncomeGoals(),
-  ]);
+  const [{ data, error }, recentEntries, monthlyInsights, incomeGoals, debtForecast] =
+    await Promise.all([
+      getCurrentUserBalanceSummary(),
+      getCurrentUserRecentEntries(),
+      getCurrentUserMonthlyInsights(),
+      getCurrentUserIncomeGoals(),
+      getCurrentUserDebtForecast(),
+    ]);
 
   return (
     <main className='space-y-6'>
@@ -37,6 +41,9 @@ export default async function HomePage() {
         error={error}
         goalsSlot={
           <MonthlyIncomeGoalsStrip overview={incomeGoals.data} error={incomeGoals.error} />
+        }
+        forecastSlot={
+          <DebtForecastCard forecast={debtForecast.data} error={debtForecast.error} />
         }
         insightsSlot={
           <MonthlyInsightsCard

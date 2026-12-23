@@ -11,6 +11,7 @@ type BalanceSummaryDashboardProps = {
   error?: string | null;
   insightsSlot?: ReactNode;
   goalsSlot?: ReactNode;
+  forecastSlot?: ReactNode;
   recentEntriesSlot?: ReactNode;
 };
 
@@ -19,6 +20,7 @@ export function BalanceSummaryDashboard({
   error,
   insightsSlot,
   goalsSlot,
+  forecastSlot,
   recentEntriesSlot,
 }: BalanceSummaryDashboardProps) {
   if (error) {
@@ -40,6 +42,7 @@ export function BalanceSummaryDashboard({
       summary={summary}
       insightsSlot={insightsSlot}
       goalsSlot={goalsSlot}
+      forecastSlot={forecastSlot}
       recentEntriesSlot={recentEntriesSlot}
     />
   );

@@ -17,6 +17,21 @@ describe('BalanceSummaryDashboard', () => {
     expect(screen.getByTestId('insights-slot')).toBeInTheDocument();
   });
 
+  it('should pass the forecast slot through', () => {
+    render(
+      <BalanceSummaryDashboard
+        summary={{
+          wallet: { bankBalance: 1, cashBalance: 1, receivableBalance: 1, walletTotal: 3 },
+          debts: { pendingDebts: 0 },
+          finalBalance: 3,
+        }}
+        forecastSlot={<div data-testid='forecast-slot' />}
+      />,
+    );
+
+    expect(screen.getByTestId('forecast-slot')).toBeInTheDocument();
+  });
+
   it('should render error state when server loading returns error', () => {
     render(<BalanceSummaryDashboard error='Não autenticado' />);
 
