@@ -38,6 +38,24 @@ describe('BalanceSummaryCards', () => {
     ).toBeTruthy();
   });
 
+  it('should render the forecast slot between the goals and the insights', () => {
+    render(
+      <BalanceSummaryCards
+        summary={summary}
+        goalsSlot={<div data-testid='goals-slot' />}
+        forecastSlot={<div data-testid='forecast-slot' />}
+        insightsSlot={<div data-testid='insights-slot' />}
+      />,
+    );
+
+    const goals = screen.getByTestId('goals-slot');
+    const forecast = screen.getByTestId('forecast-slot');
+    const insights = screen.getByTestId('insights-slot');
+
+    expect(goals.compareDocumentPosition(forecast) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(forecast.compareDocumentPosition(insights) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('should render the goals slot after balance composition and before the insights', () => {
     render(
       <BalanceSummaryCards
